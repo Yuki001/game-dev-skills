@@ -1,0 +1,4 @@
+interface:
+  display_name: "GAT Story"
+  short_description: "Draft or refine optional global narrative in gat/narrative.md"
+  default_prompt: "Use $gat-story to develop this game's story and write gat/narrative.md."

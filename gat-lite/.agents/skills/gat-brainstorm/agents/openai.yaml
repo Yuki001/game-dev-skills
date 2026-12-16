@@ -1,0 +1,4 @@
+interface:
+  display_name: "GAT Brainstorm"
+  short_description: "Draft or refine the game overview, look/feel, and decisions"
+  default_prompt: "Use $gat-brainstorm to develop my game concept and write gat/overview.md."

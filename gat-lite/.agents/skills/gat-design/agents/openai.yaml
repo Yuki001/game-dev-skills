@@ -1,0 +1,4 @@
+interface:
+  display_name: "GAT Design"
+  short_description: "Design milestone slices, living system docs, and neighbor sync"
+  default_prompt: "Use $gat-design to design the active milestone or a specific system doc."

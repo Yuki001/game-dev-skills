@@ -1,0 +1,4 @@
+interface:
+  display_name: "GAT Milestone"
+  short_description: "Plan or revise the one-page milestone roadmap"
+  default_prompt: "Use $gat-milestone to plan the game's milestones in gat/roadmap.md."

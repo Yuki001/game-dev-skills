@@ -1,0 +1,4 @@
+interface:
+  display_name: "GAT Start"
+  short_description: "Inspect GAT status, flag drift, and route next steps"
+  default_prompt: "Use $gat-start to inspect this project's GAT status and recommend the next step."
