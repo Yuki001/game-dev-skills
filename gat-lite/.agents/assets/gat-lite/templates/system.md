@@ -24,9 +24,6 @@ the whole system without piecing together the sections below. -->
   - Updated later: `` `[M1 → M2]` `` (origin + latest change ONLY, never a long chain)
 Write ONLY the single current rule underneath (keep only one "Changed in M<N>" bullet, replacing
 any earlier one). Delete completely retired feature sections and log them in History.
-If an earlier milestone `M<K>` is still not `done` and you must preview an `M<N>` edit or removal
-of an existing rule, KEEP the existing heading tag and `M<K>`'s rule intact, and add
-`> Upcoming in M<N> (after M<K>): ...` until `M<K>` completes.
 Combine gameplay rules, numbers/formulas (when math exists), and look/sound/feedback together. -->
 
 ### <Feature Name> `[M1]`

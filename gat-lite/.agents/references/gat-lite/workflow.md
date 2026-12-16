@@ -7,7 +7,7 @@ Minimal game pre-production built for strong models, fast human review, and scal
 - This package is self-contained inside `.agents/` (with shared files under `references/gat-lite/` and `assets/gat-lite/`). Resolve all linked references and templates relative to the current `SKILL.md`.
 - Treat the directory containing `.agents/` as the repository root. Read and write project documents only under `gat/`.
 - **Output language**: Write all generated `gat/` documents, Review Cards, and questions in the **user's conversation language** (translate template headings naturally when writing in a non-English language).
-  - Keep short parsed tokens in **literal English** in every language so search and drift checks stay reliable: `M{N}`, `M{N}-S{K}`, `[M{N}]`, `[M{K} → M{N}]`, `planned`/`designing`/`ready`/`done`, `pending`, `New`/`Update`/`Remove`, and `Upcoming in M{N} (after M{K})`.
+  - Keep short parsed tokens in **literal English** in every language so search and drift checks stay reliable: `M{N}`, `M{N}-S{K}`, `[M{N}]`, `[M{K} → M{N}]`, `planned`/`designing`/`ready`/`done`, `pending`, and `New`/`Update`/`Remove`.
   - If you localize decision tags (`[Locked]`/`[Default]`/`[Open]`, e.g., `[已拍板]`/`[AI 暂定]`/`[待决定]`), pick one fixed trio on the first doc and reuse it verbatim project-wide.
 - **Single-agent default**: Do reasoning, drafting, and editing directly in the main conversation so context, voice, and consistency stay intact. Only use subagents when the user asks or when reviewing/auditing a large batch (e.g., > 8 large docs at once)—never for routine drafting, hint extraction, or small 1–3 system milestones.
 - **No engineering artifacts**: Never produce source code, pseudocode, software layer diagrams, code-level state machines / UML diagrams, event buses, API/I/O contracts, data schemas, file plans, coding task lists, binary assets, or test plans. (Describing player-visible phases such as attack wind-up/recovery or boss phases in plain words is encouraged.)
@@ -51,7 +51,7 @@ gat/
   - `planned` — listed in `roadmap.md`; no `m{N}-<name>.md` on disk yet.
   - `designing` — `m{N}-<name>.md` exists, and at least one system row is still `pending`/`designing` or an `[Open]` blocker remains.
   - `ready` — `m{N}-<name>.md` exists, every system row is `ready`, and no `[Open]` blockers remain.
-  - `done` — user confirmed the milestone is completed (never auto-set `done` just because design docs exist). **Whenever any skill marks `M{K}` `done`**, search `gat/systems/` (`rg`/`grep`) for `Upcoming in` previews referencing `(after M{K})` and prompt the user to promote them via `$gat-design M{N} <system>`.
+  - `done` — user confirmed the milestone is completed (never auto-set `done` just because design docs exist).
 - **Per-system design progress inside `M{N}`** lives **only** in `gat/milestones/m{N}-<name>.md`'s `Systems in This Milestone` table (`pending` | `designing` | `ready`).
 - **Current system design** lives **only** in `gat/systems/<system>.md` (or `gat/systems/<system>/spec.md`). Never paste full system rules into `m{N}-<name>.md`—write only a 1–2 line delta summary and link to the system doc (`—` until the file exists on disk).
 - **Decision status tags & `[Open]` blockers**:
@@ -59,10 +59,10 @@ gat/
   - `[Default]` — sensible assumption filled in by the agent; accepted unless the user objects.
   - `[Open]` — genuine design call still waiting on the user.
   - Inside `gat/systems/`, attach the milestone: `[Locked · M2]`, `[Default · M1]`, `[Open · M2]`.
-  - **What blocks `M{N}`**: Every `[Open]` in `m{N}-<name>.md` and every `[Open · M{N}]` in `M{N}`'s systems blocks `M{N}` from becoming `ready`. Tags for later milestones (`[Open · M{L}]` where `L > N`) do **not** block `M{N}`; if a choice is non-blocking, mark it `[Default]` instead.
+  - **What blocks `M{N}`**: Every `[Open]` in `m{N}-<name>.md` and every `[Open · M{N}]` in `M{N}`'s systems blocks `M{N}` from becoming `ready` (if a choice is non-blocking, mark it `[Default]` instead).
 - **Rename / retire a system**:
-  - **Rename**: rename `gat/systems/<old>.md` (or `<old>/`) to `<new>`, then run a `rg`/`grep` sweep across all of `gat/` to update `Doc` links, `roadmap.md` `Systems`, `Depends on`, `Connections`, and prose references.
-  - **Retire**: confirm first and check reverse dependents. If an earlier milestone `M{K}` listing the system is **not yet `done`**, defer deletion per the overlapping-milestones guard below (keep the file and system-map entry until `M{K}` completes). Otherwise, delete the system file/folder, remove it from the system map, keep historical milestones' and the retiring `M{N}`'s references in `roadmap.md` (exempt retired systems and `Action: Remove` rows from "missing from system map" checks), mark `Action: Remove` with `Doc: —` in `m{N}-<name>.md`, and update historical milestone `Doc` links to `— (retired in M{N})`.
+  - **Rename**: once no earlier milestone listing it is unfinished, rename `gat/systems/<old>.md` (or `<old>/`) to `<new>`, then run a `rg`/`grep` sweep across all of `gat/` to update `Doc` links, `roadmap.md` `Systems`, `Depends on`, `Connections`, and prose references.
+  - **Retire**: confirm first, check reverse dependents, and ensure no earlier milestone listing it is unfinished. Delete the system file/folder, remove it from the system map, keep historical milestones' and the retiring `M{N}`'s references in `roadmap.md` (exempt retired systems and `Action: Remove` rows from "missing from system map" checks), mark `Action: Remove` with `Doc: —` in `m{N}-<name>.md`, and update historical milestone `Doc` links to `— (retired in M{N})`.
 
 ## Binding Systems to Milestones (Per-Milestone Feature Sets)
 
@@ -76,9 +76,7 @@ A single system often grows across multiple milestones (`M1`, `M2`, `M4`). Keep 
 4. **Data tables (`data.md`)**: Include a `Milestone` column (`M1`, `M2`, `M1 → M2`) on every catalog table so downstream agents know which rows belong to `M{N}`. When a row is retired, delete it and log the removal in `spec.md`'s `History` and `m{N}`'s delta column.
 5. **`History`**: Keep one concise line per milestone that touched the system (append for a new milestone; update `M{N}`'s line when revising `M{N}`).
 6. **Downstream filter rule**: Always keep the callout in `m{N}-<name>.md` telling downstream coding agents to implement **only** the sub-features and table rows tagged `M{N}` (including `→ M{N}` updates) **that belong to the current step** (deferring the rest of `M{N}` to later steps), **and remove** any features/rows listed as removed for `M{N}` **that belong to the current step** in `Systems in This Milestone` (and logged in `History`). When one system spans multiple steps, tag each delta item with its step (e.g., `(S2)`, `(S3)`). Treat tags `< M{N}` as existing context and ignore tags `> M{N}`.
-7. **Overlapping milestones guard**: If an earlier milestone `M{K}` touches the same system and is **not yet `done`** in `roadmap.md`:
-   - **Adding** a brand-new `[M{N}]` sub-feature or `data.md` row is safe (downstream building `M{K}` ignores tags `> M{K}`). Do **not** freeze Layer 1—Layer 2 tags govern build scope.
-   - **Modifying or removing** an existing `M{K}` rule, `data.md` row, or the **entire system** would hide what `M{K}` needs: **warn the user**. Recommend finishing `M{K}` first. If they still want to overlap, **keep the existing heading tag unchanged** (do not bump to `→ M{N}`), keep `M{K}`'s active file/rule/row (and system-map entry) intact, and add a temporary callout `> Upcoming in M{N} (after M{K}): ...` (for deferred feature removal: `Remove this feature (keep for M{K}).`; for whole-system retirement: `Retire this entire system (keep for M{K}).` right under the system doc's title; for `data.md` rows: place the callout right below the table). Freeze Layer 1 centered on `M{K}` (plus one sentence mentioning `M{N}`) **only** while an `Upcoming` preview is held, and promote it once `M{K}` is marked `done`.
+7. **Sequential per system**: Do not edit, rename, or retire a system doc for `M{N}` while an earlier milestone `M{K}` listing that system is not yet `done`—finish `M{K}` first (you may still sketch `m{N}-<name>.md` with that system left `pending`, or design unrelated new systems for `M{N}`).
 
 ## Cross-System Sync (Scales to 40–50+ Systems)
 

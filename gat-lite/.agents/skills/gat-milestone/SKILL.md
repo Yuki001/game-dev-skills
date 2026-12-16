@@ -24,7 +24,7 @@ Break the game into meaningful ordered stages (`M1`, `M2`, … — 1–2 for a t
 - **Just-in-time rule**: Do **not** create `gat/milestones/m{N}-<name>.md` files, `gat/systems/` files, or `M{N}-S*` playable steps here—those belong in `$gat-design` when a milestone is actually worked on.
 - **Never renumber milestones that already have `m{N}` docs** (`designing` / `ready` / `done`)—only renumber `planned` milestones (or append a new stage / split `M{N}` in place). If the user insists on renumbering an existing milestone, confirm first, rename its file, and run an `rg`/`grep` sweep across all of `gat/` for `M{N}`, `m{N}-`, and `M{N}-S*` references.
 - Never include software architecture, file lists, coding tasks, or test plans.
-- When revising an existing roadmap, preserve untouched milestones' `Status` (`designing` / `ready` / `done`) and `Doc` links. (If marking any `M{K}` `done`, scan `gat/systems/` for `Upcoming in` previews referencing `(after M{K})` per `workflow.md`.)
+- When revising an existing roadmap, preserve untouched milestones' `Status` (`designing` / `ready` / `done`) and `Doc` links.
 - Apply the optional `[focus]` argument if provided (e.g., *"shrink M1"* or *"append a boss milestone"*).
 
 ## 3. Pre-Write Review Card

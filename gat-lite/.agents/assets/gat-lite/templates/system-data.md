@@ -6,9 +6,7 @@
 Write in the user's conversation language and translate headings naturally.
 Only create `gat/systems/<system>/data.md` when concrete entries would clutter `spec.md`.
 Tag every row with the `Milestone` that introduces or last updates it (e.g., `M1`, `M2`, `M1 → M2`).
-When a row is retired, delete it and log the removal in `spec.md`'s History and `m<N>`'s delta column.
-If editing/removing a row while an earlier `M<K>` is not yet `done`, keep `M<K>`'s row intact and
-place `> Upcoming in M<N> (after M<K>): ...` directly below the table. -->
+When a row is retired, delete it and log the removal in `spec.md`'s History and `m<N>`'s delta column. -->
 
 ## <Catalog Name>
 
