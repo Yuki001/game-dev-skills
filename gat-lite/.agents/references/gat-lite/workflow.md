@@ -7,7 +7,7 @@ Minimal game pre-production built for strong models, fast human review, and scal
 - This package is self-contained inside `.agents/` (with shared files under `references/gat-lite/` and `assets/gat-lite/`). Resolve all linked references and templates relative to the current `SKILL.md`.
 - Treat the directory containing `.agents/` as the repository root. Read and write project documents only under `gat/`.
 - **Output language**: Write all generated `gat/` documents, Review Cards, and questions in the **user's conversation language** (translate template headings naturally when writing in a non-English language).
-  - Keep short parsed tokens in **literal English** in every language so search and drift checks stay reliable: `M{N}`, `M{N}-S{K}`, `[M{N}]`, `[M{K} → M{N}]`, `planned`/`designing`/`ready`/`done`, `pending`, and `New`/`Update`/`Remove`.
+  - Keep short parsed tokens in **literal English** in every language so search and drift checks stay reliable: `M{N}`, `M{N}-S{K}`, `[M{N}]`, `[M{K} → M{N}]`, `planned`/`designing`/`designed`, `pending`, and `New`/`Update`/`Remove`.
   - If you localize decision tags (`[Locked]`/`[Default]`/`[Open]`, e.g., `[已拍板]`/`[AI 暂定]`/`[待决定]`), pick one fixed trio on the first doc and reuse it verbatim project-wide.
 - **Single-agent default**: Do reasoning, drafting, and editing directly in the main conversation so context, voice, and consistency stay intact. Only use subagents when the user asks or when reviewing/auditing a large batch (e.g., > 8 large docs at once)—never for routine drafting, hint extraction, or small 1–3 system milestones.
 - **No engineering artifacts**: Never produce source code, pseudocode, software layer diagrams, code-level state machines / UML diagrams, event buses, API/I/O contracts, data schemas, file plans, coding task lists, binary assets, or test plans. (Describing player-visible phases such as attack wind-up/recovery or boss phases in plain words is encouraged.)
@@ -38,7 +38,7 @@ gat/
 1. `$gat-brainstorm [hint | discuss [topic]]` → creates/refines `gat/overview.md` (and `systems-map.md` / `art.md` if split).
    - **Fast-track exit**: For small games or early prototypes, the user may stop here and hand `gat/overview.md` directly to a coding agent for a one-shot prototype.
 2. `$gat-milestone [focus]` → creates/revises `gat/roadmap.md`. Runs *before* detailed design and creates **no** `gat/milestones/m{N}-<name>.md` or `gat/systems/` files upfront.
-3. `$gat-design [M{N}] [system | continue | audit] [focus]` → creates/updates the thin milestone slice `gat/milestones/m{N}-<name>.md` (with `M{N}-S1`, `M{N}-S2`, … playable steps) and creates/updates each touched system's living doc in `gat/systems/`, keeping neighboring systems synced.
+3. `$gat-design [M{N}] [system | all | continue | audit] [focus]` → creates/updates the thin milestone slice `gat/milestones/m{N}-<name>.md` (with `M{N}-S1`, `M{N}-S2`, … playable steps) and creates/updates each touched system's living doc in `gat/systems/`, keeping neighboring systems synced.
 4. **Downstream build & playtest** → the coding agent builds **one playable step at a time** and stops so the user can play and tune feel. Feedback flows back into `gat/systems/`, `gat/milestones/`, `gat/roadmap.md`, or `gat/overview.md`.
 5. `$gat-story [hint | discuss [topic]]` → optional side-track producing `gat/narrative.md` (or `gat/narrative/`). Never blocks `M1` unless the game is story-first; run it whenever story matters.
 6. `$gat-start` → inspect `gat/`, flag status drift, recommend the next step, and route playtest/engineering feedback to the smallest set of files to update.
@@ -47,22 +47,21 @@ gat/
 
 - **IDs & filenames**: Always use `M1`, `M2`, `M3` (no leading zeros) and matching lowercase kebab-case `m1-<name>.md` (e.g., `m1-core-feel.md`). Name playable steps `M{N}-S1`, `M{N}-S2`, … Name system files lowercase kebab-case `gat/systems/<system>.md` (e.g., `combat.md`, `enemy-ai.md`).
 - **System registry & dependency graph**: The **canonical** list and `Depends on` graph lives in `gat/overview.md`'s `Systems` table (or `gat/systems-map.md` once > ~12 systems) and wins on conflict. Reuse exact system names everywhere.
-- **Milestone-level status** lives **only** in `gat/roadmap.md` (never store `done`/`ready` inside `gat/systems/*` or milestone headers):
+- **Milestone-level status (design docs only)** lives **only** in `gat/roadmap.md` (GAT never tracks downstream coding or playtest progress; never store milestone status inside `gat/systems/*` or milestone headers):
   - `planned` — listed in `roadmap.md`; no `m{N}-<name>.md` on disk yet.
   - `designing` — `m{N}-<name>.md` exists, and at least one system row is still `pending`/`designing` or an `[Open]` blocker remains.
-  - `ready` — `m{N}-<name>.md` exists, every system row is `ready`, and no `[Open]` blockers remain.
-  - `done` — user confirmed the milestone is completed (never auto-set `done` just because design docs exist).
-- **Per-system design progress inside `M{N}`** lives **only** in `gat/milestones/m{N}-<name>.md`'s `Systems in This Milestone` table (`pending` | `designing` | `ready`).
+  - `designed` — design docs are finished: `m{N}-<name>.md` exists, every system row is `designed`, and no `[Open]` blockers remain. (Means *design* complete, not code shipped.)
+- **Per-system design progress inside `M{N}`** lives **only** in `gat/milestones/m{N}-<name>.md`'s `Systems in This Milestone` table (`pending` | `designing` | `designed`).
 - **Current system design** lives **only** in `gat/systems/<system>.md` (or `gat/systems/<system>/spec.md`). Never paste full system rules into `m{N}-<name>.md`—write only a 1–2 line delta summary and link to the system doc (`—` until the file exists on disk).
 - **Decision status tags & `[Open]` blockers**:
   - `[Locked]` — explicitly chosen or approved by the user.
   - `[Default]` — sensible assumption filled in by the agent; accepted unless the user objects.
   - `[Open]` — genuine design call still waiting on the user.
   - Inside `gat/systems/`, attach the milestone: `[Locked · M2]`, `[Default · M1]`, `[Open · M2]`.
-  - **What blocks `M{N}`**: Every `[Open]` in `m{N}-<name>.md` and every `[Open · M{N}]` in `M{N}`'s systems blocks `M{N}` from becoming `ready` (if a choice is non-blocking, mark it `[Default]` instead).
+  - **What blocks `M{N}`**: Every `[Open]` in `m{N}-<name>.md` and every `[Open · M{N}]` in `M{N}`'s systems blocks `M{N}` from becoming `designed` (if a choice is non-blocking, mark it `[Default]` instead).
 - **Rename / retire a system**:
-  - **Rename**: once no earlier milestone listing it is unfinished, rename `gat/systems/<old>.md` (or `<old>/`) to `<new>`, then run a `rg`/`grep` sweep across all of `gat/` to update `Doc` links, `roadmap.md` `Systems`, `Depends on`, `Connections`, and prose references.
-  - **Retire**: confirm first, check reverse dependents, and ensure no earlier milestone listing it is unfinished. Delete the system file/folder, remove it from the system map, keep historical milestones' and the retiring `M{N}`'s references in `roadmap.md` (exempt retired systems and `Action: Remove` rows from "missing from system map" checks), mark `Action: Remove` with `Doc: —` in `m{N}-<name>.md`, and update historical milestone `Doc` links to `— (retired in M{N})`.
+  - **Rename**: once no earlier milestone listing it is still `planned`/`designing`, rename `gat/systems/<old>.md` (or `<old>/`) to `<new>`, then run a `rg`/`grep` sweep across all of `gat/` to update `Doc` links, `roadmap.md` `Systems`, `Depends on`, `Connections`, and prose references.
+  - **Retire**: confirm first, check reverse dependents, and ensure no earlier milestone listing it is still `planned`/`designing`. Delete the system file/folder, remove it from the system map, keep historical milestones' and the retiring `M{N}`'s references in `roadmap.md` (exempt retired systems and `Action: Remove` rows from "missing from system map" checks), mark `Action: Remove` with `Doc: —` in `m{N}-<name>.md`, and update historical milestone `Doc` links to `— (retired in M{N})`.
 
 ## Binding Systems to Milestones (Per-Milestone Feature Sets)
 
@@ -76,7 +75,7 @@ A single system often grows across multiple milestones (`M1`, `M2`, `M4`). Keep 
 4. **Data tables (`data.md`)**: Include a `Milestone` column (`M1`, `M2`, `M1 → M2`) on every catalog table so downstream agents know which rows belong to `M{N}`. When a row is retired, delete it and log the removal in `spec.md`'s `History` and `m{N}`'s delta column.
 5. **`History`**: Keep one concise line per milestone that touched the system (append for a new milestone; update `M{N}`'s line when revising `M{N}`).
 6. **Downstream filter rule**: Always keep the callout in `m{N}-<name>.md` telling downstream coding agents to implement **only** the sub-features and table rows tagged `M{N}` (including `→ M{N}` updates) **that belong to the current step** (deferring the rest of `M{N}` to later steps), **and remove** any features/rows listed as removed for `M{N}` **that belong to the current step** in `Systems in This Milestone` (and logged in `History`). When one system spans multiple steps, tag each delta item with its step (e.g., `(S2)`, `(S3)`). Treat tags `< M{N}` as existing context and ignore tags `> M{N}`.
-7. **Sequential per system**: Do not edit, rename, or retire a system doc for `M{N}` while an earlier milestone `M{K}` listing that system is not yet `done`—finish `M{K}` first (you may still sketch `m{N}-<name>.md` with that system left `pending`, or design unrelated new systems for `M{N}`).
+7. **Sequential per system (design order)**: Do not edit, rename, or retire a system doc for `M{N}` while an earlier milestone `M{K}` listing that system is still `planned`/`designing`—finish `M{K}`'s design (`designed`) first (you may still sketch `m{N}-<name>.md` with that system left `pending`, or design unrelated new systems for `M{N}`). Since GAT tracks design docs only (not downstream code), commit `M{K}` in git before overwriting a shared rule for `M{N}` if you haven't finished building `M{K}` yet.
 
 ## Cross-System Sync (Scales to 40–50+ Systems)
 

@@ -35,7 +35,7 @@ prototype). For M2+, reuse the existing running game. -->
 
 ## Systems in This Milestone
 
-<!-- Sole source of truth for per-system design progress in M<N>: `pending` | `designing` | `ready`.
+<!-- Sole source of truth for per-system design progress in M<N>: `pending` | `designing` | `designed` (docs only).
 `Action`: `New` (first milestone containing the system) | `Update` (adds/changes/removes features) | `Remove` (retires the entire system).
 Keep "What changes in M<N>" to 1–2 concrete lines; when one system spans multiple steps, tag each
 delta item with its step (e.g., `(S2)`, `(S3)`). Full rules live in the linked system doc.

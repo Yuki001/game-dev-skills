@@ -5,7 +5,7 @@
 <!-- Author guidance (strip all HTML comments and omit unused sections before saving).
 Write in the user's conversation language and translate headings naturally.
 This is a LIVING document holding the single current design of this system — never store
-`done`/`ready` milestone status here (that lives only in `gat/roadmap.md`).
+milestone status here (that lives only in `gat/roadmap.md`).
 Do NOT design rules/numbers for future milestones early; write only what has been reached so far.
 Upgrade to `gat/systems/<system>/spec.md` + `data.md` and/or `art.md` only when bulky. -->
 

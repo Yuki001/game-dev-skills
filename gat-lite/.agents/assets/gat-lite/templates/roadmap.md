@@ -4,7 +4,7 @@
 
 <!-- Author guidance (strip all HTML comments and omit unused sections before saving).
 Write in the user's conversation language and translate headings naturally.
-Sole source of truth for milestone status: `planned` | `designing` | `ready` | `done`.
+Sole source of truth for milestone design status (docs only, not downstream code): `planned` | `designing` | `designed`.
 Do NOT create `gat/milestones/m<N>-<name>.md` files, system docs, or `M<N>-S*` steps here. -->
 
 ## How We Build It

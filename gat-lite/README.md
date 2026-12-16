@@ -32,7 +32,7 @@ Instead of multiplying `milestones × systems × 3 files` (which creates 200+ co
 | `$gat-start` | Show status, flag drift, suggest next step, or route playtest feedback | — |
 | `$gat-brainstorm [hint \| discuss [topic]]` | Draft-first (or open discussion) overview, system list, look/feel, global decisions | `gat/overview.md` *(+ `systems-map.md` / `art.md` if large)* |
 | `$gat-milestone [focus]` | Plan or revise the one-page milestone roadmap (no premature `m{N}` files) | `gat/roadmap.md` |
-| `$gat-design [M{N}] [system \| continue \| audit] [focus]` | Design the thin milestone slice, update one living system doc (with neighbor sync), continue pending systems, or audit a milestone | `gat/milestones/m{N}-<name>.md`, `gat/systems/<system>.md` |
+| `$gat-design [M{N}] [system \| all \| continue \| audit] [focus]` | Design the thin milestone slice, update one living system doc (with neighbor sync), write all remaining systems in one pass (`all`), step through in small batches (`continue`), or audit a milestone | `gat/milestones/m{N}-<name>.md`, `gat/systems/<system>.md` |
 | `$gat-story [hint \| discuss [topic]]` | Optional global narrative (side-track; never blocks `M1` unless the game is story-first) | `gat/narrative.md` *(splits into `gat/narrative/` if bulky)* |
 
 > Skill instructions and templates are written in English; generated `gat/` documents, Review Cards, and questions automatically follow your conversation language.
@@ -66,7 +66,7 @@ gat/
   systems-map.md          ← optional: split from overview.md when > ~12 systems (sole dependency graph)
   art.md                  ← optional: split from overview.md when global visual direction grows large
   narrative.md            ← optional: global narrative (split into gat/narrative/ only when bulky)
-  roadmap.md              ← one-page milestone plan (sole owner of milestone status)
+  roadmap.md              ← one-page milestone plan (sole owner of milestone design status: planned/designing/designed)
   systems/                ← living current truth (created just-in-time, 1 canonical path per system)
     movement.md           ← default: 1 file (rules + numbers + look/feel + [M{N}] tags)
     combat/               ← upgraded to a folder only when adding data.md or art.md

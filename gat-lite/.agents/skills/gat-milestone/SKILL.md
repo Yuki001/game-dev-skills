@@ -22,9 +22,9 @@ Break the game into meaningful ordered stages (`M1`, `M2`, … — 1–2 for a t
 - Use exact system names from the system map in the `Systems` column. A system may appear in multiple milestones (introduced in `M1`, expanded in `M2`, etc.).
 - Frame every milestone around **what the player can actually play**, plus an explicit **Deliberately left out** boundary.
 - **Just-in-time rule**: Do **not** create `gat/milestones/m{N}-<name>.md` files, `gat/systems/` files, or `M{N}-S*` playable steps here—those belong in `$gat-design` when a milestone is actually worked on.
-- **Never renumber milestones that already have `m{N}` docs** (`designing` / `ready` / `done`)—only renumber `planned` milestones (or append a new stage / split `M{N}` in place). If the user insists on renumbering an existing milestone, confirm first, rename its file, and run an `rg`/`grep` sweep across all of `gat/` for `M{N}`, `m{N}-`, and `M{N}-S*` references.
+- **Never renumber milestones that already have `m{N}` docs** (`designing` / `designed`)—only renumber `planned` milestones (or append a new stage / split `M{N}` in place). If the user insists on renumbering an existing milestone, confirm first, rename its file, and run an `rg`/`grep` sweep across all of `gat/` for `M{N}`, `m{N}-`, and `M{N}-S*` references.
 - Never include software architecture, file lists, coding tasks, or test plans.
-- When revising an existing roadmap, preserve untouched milestones' `Status` (`designing` / `ready` / `done`) and `Doc` links.
+- When revising an existing roadmap, preserve existing `Status` (`designing` / `designed`) and `Doc` links for milestones that already have `m{N}` docs (sync any scope changes via `$gat-design M{N} "<change>"`).
 - Apply the optional `[focus]` argument if provided (e.g., *"shrink M1"* or *"append a boss milestone"*).
 
 ## 3. Pre-Write Review Card
@@ -36,10 +36,10 @@ Present a compact **Review Card** before writing, including the proposed milesto
 Use the `roadmap.md` template (strip all `<!-- ... -->` comments and omit unused `Stage Notes` bullets):
 
 - Start with 1–2 short, connected plain-language paragraphs in **How We Build It** explaining *why* the stages are ordered this way and what each unlocks.
-- Keep `gat/roadmap.md` as the **sole owner** of milestone status (`planned` | `designing` | `ready` | `done`).
+- Keep `gat/roadmap.md` as the **sole owner** of milestone design status (`planned` | `designing` | `designed`).
 
 ## 5. Quiet Check & Hand Off
 
 - Verify every named active system exists in `overview.md` / `systems-map.md` (exempt retired systems recorded in historical rows or their retiring milestone row; note any missing active ones).
 - If revising an existing roadmap, flag any already-written `gat/milestones/m{N}-<name>.md` whose scope shifted, and use `rg`/`grep` to check whether optional `Planned Later` milestone tags inside `gat/systems/` became stale.
-- Summarize briefly and recommend `$gat-design M1` (or the earliest `planned` milestone), or `$gat-story` if the upcoming milestone needs story content first.
+- Summarize briefly and recommend syncing any scope-shifted `m{N}` via `$gat-design M{N} "<change>"`, otherwise `$gat-design` for the earliest non-`designed` milestone (or `$gat-story` if the upcoming milestone needs story content first).

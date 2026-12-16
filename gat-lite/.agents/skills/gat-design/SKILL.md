@@ -1,6 +1,6 @@
 ---
 name: gat-design
-description: Design or update a thin milestone slice (gat/milestones/m{N}-{name}.md with playable steps M{N}-S1...), create or update living per-system docs (gat/systems/{system}.md with [M{N}] feature tags), run dependency-neighbor sync, continue pending systems, or audit a milestone.
+description: Design or update a thin milestone slice (gat/milestones/m{N}-{name}.md with playable steps M{N}-S1...), create or update living per-system docs (gat/systems/{system}.md with [M{N}] feature tags), run neighbor sync, advance all or the next pending systems, or audit a milestone.
 ---
 
 # GAT Design
@@ -12,21 +12,17 @@ Read [workflow.md](../../references/gat-lite/workflow.md), [milestone.md templat
 - If `gat/overview.md` is missing → stop and recommend `$gat-brainstorm`.
 - If `gat/roadmap.md` is missing → stop and recommend `$gat-milestone` (or note the user can prototype directly from `gat/overview.md`).
 - Read `gat/overview.md`, `gat/systems-map.md` (if present), and `gat/roadmap.md`.
-- Parse `[M{N}] [system | continue | audit] [focus]` (treat a multi-word or quoted phrase that does not match a known system name as `[focus]`, not a new `<system>`):
+- Parse `[M{N}] [system | all | continue | audit] [focus]` (treat a multi-word or quoted phrase that does not match a known system name as `[focus]`, not a new `<system>`):
   - **Milestone (`M{N}`)**: if named (e.g., `M2`, `m2`, or milestone name), match in `roadmap.md` (if not found, list valid milestones and stop). If omitted:
-    - If `<system>` is named: prefer the earliest `designing` or `ready` milestone listing `<system>` (if multiple, ask which one); otherwise follow the rules below.
-    - If `audit` is run: pick the earliest `designing` or `ready` milestone.
-    - Otherwise:
-      1. If exactly one milestone is `designing`, select it (if multiple, ask—unless `<system>` uniquely matches one).
-      2. Else if an earlier `M{K}` is `ready` (not `done`) before a `planned` `M{K+1}`, ask whether to refine `M{K}`, mark it `done`, or intentionally start `M{K+1}` early. If no earlier `ready` exists, select the earliest `planned` milestone.
-      3. Else if all non-`done` milestones are `ready`, select the earliest `ready` one to refine (or ask if they want to mark it `done`).
-      4. Else (all `done`), suggest `$gat-milestone`.
-    - *(Whenever the user confirms marking a milestone `done`, update its row in `roadmap.md`.)*
+    - If `<system>` is named: prefer the earliest `designing` or `planned` milestone listing `<system>` (else the latest `designed` milestone listing `<system>` to revise it); ask if ambiguous; otherwise follow the rules below.
+    - If `audit` is run: pick the earliest `designing` milestone, else the latest `designed` milestone, else stop and suggest `$gat-design` on the earliest `planned` milestone first.
+    - Otherwise: pick the sole `designing` milestone (if multiple, ask), else the earliest `planned` milestone, else (all `designed`) ask whether to refine an existing milestone (`$gat-design M{N}`) or run `$gat-milestone` to plan a new stage.
   - **Action**:
     - `audit` → run **Mode C: Milestone Audit**.
-    - `continue` → if `gat/milestones/m{N}-<name>.md` does not exist yet, run **Mode A** first. If 0 `designing`/`pending` rows remain, check for blocking `[Open]` items (resolve them first); only suggest handoff (alongside `audit`) when all `ready` criteria are met. Otherwise, present **only the next** `designing`/`pending` system (or batch of ≤ 3 closely related small systems) in dependency order, wait for confirmation and write it via **Mode B**, then pause before proposing the next batch.
+    - `all` → design the **entire** milestone in one pass: if `gat/milestones/m{N}-<name>.md` is missing, include Mode A step 1; run Mode B steps 2–3 (context reads & milestone-order check) for every `designing`/`pending` system. If `m{N}-<name>.md` already exists and 0 `designing`/`pending` rows remain, resolve any blocking `[Open]` items first (then run Mode B steps 6–8) or report `designed`. If `m{N}-<name>.md` already exists and 0 eligible rows remain (all blocked by earlier non-`designed` `M{K}`), name the earliest blocking `$gat-design M{K}` and stop. Otherwise, present **one** combined Review Card (playable steps, 1-line summary per system, and 1–3 highest-leverage questions), then after confirmation write `m{N}-<name>.md` (if needed, via Mode A step 3) and **all** eligible remaining systems (via Mode B step 5) in dependency order without pausing between systems (leaving blocked systems unchanged). Finish with Mode B steps 6–8 (sync statuses, Mode C quick sweep, and print the handoff once `M{N}` is `designed`).
+    - `continue` → if `gat/milestones/m{N}-<name>.md` does not exist yet, run **Mode A** first. If 0 `designing`/`pending` rows remain, check for blocking `[Open]` items (resolve them first); only suggest handoff (alongside `audit`) when all `designed` criteria are met. Otherwise, present **only the next** eligible `designing`/`pending` system (or batch of ≤ 3 closely related small systems) in dependency order (if all remaining are blocked by earlier non-`designed` `M{K}`, recommend the earliest blocking `$gat-design M{K}` and stop), wait for confirmation and write it via **Mode B**, then pause before proposing the next batch.
     - `<system>` → run **Mode B: Single System** for that system inside `M{N}`.
-    - *(none)* → if `gat/milestones/m{N}-<name>.md` does not exist yet (or `[focus]` targets the milestone itself), run **Mode A: Milestone Slice**. If it exists and has `designing`/`pending` rows, propose the next `designing` or `pending` system in dependency order (or all remaining if ≤ 3 small systems). Otherwise (all rows are `ready`), if blocking `[Open]` items remain, prompt to resolve them first (or run `audit` / revise `m{N}` via Mode A); only recommend handing off `M{N}-S1` (or marking `done`) when all `ready` criteria are met.
+    - *(none)* → if `gat/milestones/m{N}-<name>.md` does not exist yet (or `[focus]` targets the milestone itself), run **Mode A: Milestone Slice**. If it exists and has `designing`/`pending` rows, propose the next eligible `designing` or `pending` system in dependency order (or all remaining if ≤ 3 small systems; if all remaining are blocked by earlier non-`designed` `M{K}`, recommend `$gat-design M{K}` instead). Otherwise (all rows are `designed`), if blocking `[Open]` items remain, prompt to resolve them first (or run `audit` / revise `m{N}` via Mode A); only recommend handing off `M{N}-S1` when all `designed` criteria are met.
 
 ---
 
@@ -44,8 +40,8 @@ Read [workflow.md](../../references/gat-lite/workflow.md), [milestone.md templat
    - Keep the **downstream implementation callout** (one step at a time + implement only tags `M{N}` / `→ M{N}` belonging to the current step + remove only `M{N}` removals belonging to the current step). Tag delta items with their step when one system spans multiple steps.
    - Set new system rows to `pending`. When revising, preserve status **only** for rows whose `M{N}` scope is unchanged—reset rows with material scope changes to `designing` (or `pending` if unwritten) so they are re-synced before handoff.
    - Update Layer 1 (`What This Milestone Feels Like`) and Layer 2 together.
-4. Update `gat/roadmap.md`: set `Doc` to `gat/milestones/m{N}-<name>.md`, sync `Systems` if the milestone's system set changed, and set `Status` to `designing` (or `ready` if all rows are already `ready` with no blocking `[Open]` items—**never overwrite `done` unless asked**).
-5. Suggest designing the first `designing` or `pending` system in dependency order: `$gat-design M{N} <system>` (or `$gat-design M{N} continue`).
+4. Update `gat/roadmap.md`: set `Doc` to `gat/milestones/m{N}-<name>.md`, sync `Systems` if the milestone's system set changed, and set `Status` to `designed` if all rows are already `designed` with no blocking `[Open]` items; otherwise `designing`.
+5. If `M{N}` is now `designed`, run a quick Mode C sweep and print Mode B step 8's handoff. Else if 0 eligible `designing`/`pending` rows remain, prompt to resolve blocking `[Open]` items (or finish the earliest blocking `$gat-design M{K}`). Otherwise suggest `$gat-design M{N} <next-eligible-system>` (or `$gat-design M{N} all` / `continue`).
 
 ---
 
@@ -57,7 +53,7 @@ Read [workflow.md](../../references/gat-lite/workflow.md), [milestone.md templat
    - `gat/milestones/m{N}-<name>.md`, `gat/art.md`, and relevant `gat/narrative.md` (or `gat/narrative/`) if present.
    - **Direct dependencies** listed in `Depends on` (if their docs exist) + note **reverse dependents** (existing systems that depend on `<system>`).
 3. **Milestone-order check**:
-   - **Earlier `M{K}` not `done`**: if `M{K} < M{N}` lists `<system>` and is not yet `done`, **do not edit `gat/systems/<system>` yet**—tell the user to finish and mark `M{K}` `done` first (they may still leave `<system>` `pending` with a 1-line note in `m{N}-<name>.md`, or use a separate git branch if parallel work is unavoidable).
+   - **Earlier `M{K}` not `designed`**: if `M{K} < M{N}` lists `<system>` and is still `planned`/`designing`, **do not edit `gat/systems/<system>` yet**—finish `M{K}`'s design first (they may still leave `<system>` `pending` with a 1-line note in `m{N}-<name>.md`, or use a separate git branch if parallel work is unavoidable). If `M{K}`'s design *is* `designed`, remind briefly in the Review Card that GAT tracks docs only (ensure `M{K}` is committed in git if overwriting a shared rule before `M{K}` is built).
    - **Later `M{L} > M{N}`** (when revisiting an earlier milestone): if a later milestone already touched `<system>`, warn and recommend folding the change into the latest active/next milestone instead (or check `M{L}` carefully before editing).
 4. **Pre-write Review Card (mandatory)**:
    - Which milestone + system (`New` / `Update` / `Remove`), and whether `[focus]` narrows the edit.
@@ -72,27 +68,27 @@ Read [workflow.md](../../references/gat-lite/workflow.md), [milestone.md templat
      - Tag every sub-feature heading `[M{N}]` or `[M{origin} → M{N}]` (origin + latest change only). Write **only** the single current rule underneath and keep **only one** `- **Changed in M{N}**: ...` bullet (replacing any earlier one). Put future milestones only as 1-line name-only entries under `Planned Later`.
      - Delete completely retired feature sections and log the removal in `History`.
      - Combine rules, key numbers/formulas (only when math exists), and look/sound/feedback together per sub-feature. Say *"placeholder visuals"* when real art isn't due yet.
-     - Tag decisions with milestone (e.g., `[Locked · M{N}]`). Never store `done`/`ready` milestone status here.
+     - Tag decisions with milestone (e.g., `[Locked · M{N}]`). Never store milestone status here.
      - Put routine tuning, curves, and placeholder details in `Left to AI Defaults`.
      - Update `History` (append one line for a new milestone; update `M{N}`'s line when revising `M{N}`).
      - In `data.md` (if used), tag every row with `Milestone` (`M{N}`, `M{origin} → M{N}`); delete retired rows and log them in `spec.md`'s `History` and `m{N}`'s delta column.
    - Always check Layer 1 and update it whenever experience, rules, or scope changed.
 6. **Sync indexes & statuses**:
    - In `gat/overview.md` (or `gat/systems-map.md`): ensure `<system>` and its `Depends on` are current, and set `Doc` to its exact path (or remove if retired). Apply any confirmed global promotion to `gat/overview.md` (Layer 1 + Layer 2).
-   - In `gat/milestones/m{N}-<name>.md`: insert or update `<system>`'s row (`Action`, 1–2 line delta with step tags if spanning multiple steps, `Steps`, `Doc`, and `Status`: `designing` if `[Open · M{N}]` blockers remain, else `ready`), and refresh `m{N}`'s Layer 1 prose if experience/scope changed.
-   - In `gat/roadmap.md`: sync `Systems` if `<system>` was added or dropped from scope (keep retired systems in the retiring `M{N}` row and earlier milestones' rows); set `M{N}` to `ready` once **every** system row in `m{N}-<name>.md` is `ready` and no blocking `[Open]` / `[Open · M{N}]` items remain; otherwise keep `designing` (**never overwrite `done` unless asked**).
+   - In `gat/milestones/m{N}-<name>.md`: insert or update `<system>`'s row (`Action`, 1–2 line delta with step tags if spanning multiple steps, `Steps`, `Doc`, and `Status`: `designing` if `[Open · M{N}]` blockers remain, else `designed`), and refresh `m{N}`'s Layer 1 prose if experience/scope changed.
+   - In `gat/roadmap.md`: ensure `Doc` points to `gat/milestones/m{N}-<name>.md`, sync `Systems` if `<system>` was added or dropped from scope (keep retired systems in the retiring `M{N}` row and earlier milestones' rows); set `M{N}` to `designed` once **every** system row in `m{N}-<name>.md` is `designed` and no blocking `[Open]` / `[Open · M{N}]` items remain; otherwise `designing`.
 7. **Dependency-Neighbor Sync (`O(degree)`)**:
    - Check direct dependencies, `overview.md`/`art.md`, and relevant `narrative.md` (or `gat/narrative/`).
    - For **reverse dependents**, open a doc in full **only** when this edit alters a shared rule, limit, or output (use `rg`/`grep` for internal tweaks; allow parallel read-only subagents if > 8 large docs).
    - If any shared term, resource, or feature name changed or was removed, run `rg`/`grep` across `gat/` for stale references.
    - Respect `workflow.md`'s **Auto-fix boundary** (quietly fix *only* broken links, renamed terms, and status/index sync—never rules/numbers; confirm first if > 5 files). Pause and ask on real design conflicts.
-   - If this was the **last** `pending`/`designing` system in `M{N}` and `M{N}` is now `ready`, run a quick sweep equivalent to Mode C.
+   - If this was the **last** `pending`/`designing` system in `M{N}` and `M{N}` is now `designed`, run a quick sweep equivalent to Mode C.
 8. **Hand off**:
    - Concise summary of changes, quiet mechanical syncs, `m{N}` / `roadmap.md` status, and any blocking `[Open]` items.
-   - If more `designing`/`pending` systems remain in `M{N}` → suggest `$gat-design M{N} <next-system>` (or `$gat-design M{N} continue`).
-   - If `M{N}` is `ready` → give the copy-pasteable handoff (adapting the "before moving on" phrase for 1-step milestones):
+   - If eligible `designing`/`pending` systems remain in `M{N}` → suggest `$gat-design M{N} <next-eligible-system>` (or `$gat-design M{N} all` / `continue`).
+   - Else if `M{N}` is still `designing` → point to the earliest blocking `$gat-design M{K}` (if rows are blocked) or prompt to resolve remaining blocking `[Open]` items in `m{N}`.
+   - If `M{N}` is `designed` → state that `M{N}`'s design docs are complete and give the copy-pasteable handoff (adapting the "before moving on" phrase for 1-step milestones):
      > *"Implement `M{N}-S1` from `gat/milestones/m{N}-<name>.md`. Build only features/rows tagged `M{N}` (including `→ M{N}` updates) for `M{N}-S1`, plus any `M{N}` removals for `M{N}-S1` listed in the milestone doc. Stop once runnable so I can playtest and tune feel before moving on."*
-     Remind the user to mark `M{N}` `done` once all playable steps pass playtest.
 
 ---
 
@@ -104,7 +100,7 @@ Otherwise inspect `gat/milestones/m{N}-<name>.md`, every existing system doc it 
 
 1. **Terminology & shared numbers**: same concept, same name; no contradictory values (use `rg`/`grep` across `gat/`).
 2. **Ownership & connections**: no two systems claim the same behavior; `Connections` `Depends on` matches the canonical system map.
-3. **Milestone tags, removals & steps**: every delta in `m{N}-<name>.md` matches a `[M{N}]` / `[M{origin} → M{N}]` tag in the system doc (for historical deltas later superseded by `M{L} > M{N}`, verify via `History` instead; for removals, accept a matching `M{N}` removal line in `History` or `Action: Remove` for a retired system), and vice versa for still-active `M{N}` changes; no playable step quietly needs a later step.
+3. **Milestone tags, removals & steps**: every non-`pending` delta in `m{N}-<name>.md` matches a `[M{N}]` / `[M{origin} → M{N}]` tag in the system doc (for historical deltas later superseded by `M{L} > M{N}`, verify via `History` instead; for removals, accept a matching `M{N}` removal line in `History` or `Action: Remove` for a retired system), and vice versa for still-active `M{N}` changes; no playable step quietly needs a later step.
 4. **Two-Layer & global alignment**: Layer 1 matches Layer 2; no contradictions with `overview.md`, `art.md`, or `narrative.md` (or `gat/narrative/`).
 5. **Status & links**: `roadmap.md` and `m{N}-<name>.md` statuses, `Systems` list, and `Doc` paths are accurate.
 
